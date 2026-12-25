@@ -149,7 +149,7 @@ import { integrationHandlers } from './integrationIpc';
 import { keyCheckHandlers } from './keyCheck';
 import { sampleProvesConversation } from '../shared/resumeKey';
 import { inboxNudgeText, wakesReceiver } from '../shared/hiveNudge';
-import { compactionCommandForProvider, isCompactionCommand, switchClearCommand, wakeOptionsFor } from '../shared/providerAutomation';
+import { compactionCommandForProvider, isCompactionCommand, remoteControlAtBoot, switchClearCommand, wakeOptionsFor } from '../shared/providerAutomation';
 import { WakeFiling } from './wakeFiling';
 import { FounderTurns, PERSON_SENDERS, wakeCarriesPersonMail } from './founderTurn';
 import { DEFAULT_SWITCH_CLEAR, SwitchClear, askedHandoffRequestText, handoffReason, handoffRequestText, oldestWakingWork, sanitizeSwitchClear, sizeHandoffRequestText, typedKind, withClearedLead, type WakeFacts } from '../shared/switchClear';
@@ -374,6 +374,18 @@ async function enableCodexRemoteForSpawn(
   if (process.platform === 'win32') return false;
   const realHome = opts.env?.CODEX_HOME;
   if (!realHome) return false;
+  // Settings turned remote control at startup off: no daemon, and what an earlier
+  // start left on in this home is undone. A resume still goes on below, which
+  // keeps it off a shared app-server that would not stop.
+  if (!remoteControlAtBoot(readConfig())) {
+    await codexDaemons.settled(15_000);
+    await codexDaemons.turnOffRemote(agentId, {
+      home: realHome,
+      executable: resolveCliCommand(opts.command),
+      env: { ...process.env, ...(opts.env ?? {}) }
+    });
+    if (!isCodexResumeArgs(opts.args ?? [])) return false;
+  }
   // A resume stays on the LOCAL TUI. Under --remote, `codex resume` refuses the
   // permission flags outright (exit 1) and silently drops
   // --dangerously-bypass-hook-trust, which parks the worker on "Hooks need

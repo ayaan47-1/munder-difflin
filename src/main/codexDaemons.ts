@@ -26,6 +26,8 @@ import { parsePsIdentities, type ProcessIdentity } from './staleAgents';
 
 export const DAEMON_PID_FILE = join('app-server-daemon', 'daemon.pid');
 export const UPDATER_PID_FILE = join('app-server-daemon', 'daemon-updater.pid');
+/** Where `daemon enable-remote-control` stores its answer for every later daemon start (0.180.0). */
+export const DAEMON_SETTINGS_FILE = join('app-server-daemon', 'settings.json');
 
 /** What it takes to stop one daemon: its CODEX_HOME alias and the CLI that started it. */
 export interface CodexDaemonRef { home: string; executable: string; env: NodeJS.ProcessEnv }
@@ -79,6 +81,14 @@ function recordedPids(home: string): Recorded[] {
     .filter((r): r is Recorded => r !== null);
 }
 
+/** Did an earlier start leave remote control on in this home? */
+function remoteLeftOn(home: string): boolean {
+  try {
+    const j = JSON.parse(readFileSync(join(home, DAEMON_SETTINGS_FILE), 'utf8')) as { remoteControlEnabled?: unknown };
+    return j.remoteControlEnabled === true;
+  } catch { return false; }
+}
+
 /** Stop one home's daemon and its helper. Returns the pids it killed by hand.
  *  Does nothing when neither recorded process is still running. */
 export async function stopCodexDaemon(ref: CodexDaemonRef, deps: CodexDaemonDeps, timeoutMs = 10_000): Promise<{ ran: boolean; killed: number[] }> {
@@ -118,6 +128,16 @@ export class CodexDaemons {
     if (!ref) return Promise.resolve();
     this.refs.delete(agentId);
     return stopCodexDaemon(ref, this.deps).then(() => undefined, (e) => { this.deps.log?.('[codex-daemon] stop error:', e); });
+  }
+
+  /** Remote control at startup is off in Settings: stop the agent's daemon, then
+   *  clear the flag `enable-remote-control` stored in its home. The flag outlives
+   *  the daemon, so without this a server Codex starts later has remote on again. */
+  async turnOffRemote(agentId: string, ref: CodexDaemonRef): Promise<void> {
+    await this.stop(agentId);
+    if (!remoteLeftOn(ref.home)) return;
+    const res = await this.deps.run(ref.executable, ['app-server', 'daemon', 'disable-remote-control'], { ...ref.env, CODEX_HOME: ref.home }, 10_000);
+    if (!res.ok) this.deps.log?.('[codex-daemon] could not turn remote control off:', res.error);
   }
 
   /** App quit: every remembered daemon, waiting at most `timeoutMs`. */

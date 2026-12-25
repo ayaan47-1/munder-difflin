@@ -221,6 +221,10 @@ export interface HarnessConfig {
    *  Off does not FAIL a queued spawn request, it declines to consume one. The
    *  request sits in HIVE_ROOT/spawn-requests until the toggle is turned on. */
   orchestratorMaySpawn: boolean;
+  /** Turn remote control on by itself when an agent starts: /remote-control typed
+   *  into a Claude orchestrator, and the remote daemon for a fresh Codex agent.
+   *  Default TRUE. Off never blocks a /remote-control the person types. */
+  remoteControlAtBoot?: boolean;
   /** The command we run when spawning a new agent. */
   defaultCommand: string;
   /** Default model for newly spawned agents (e.g. 'claude-sonnet-4-6[1m]'); unset = CLI default. */
@@ -550,6 +554,7 @@ const DEFAULTS: HarnessConfig = {
   registeredRepos: [],
   autoMode: true,
   orchestratorMaySpawn: true,
+  remoteControlAtBoot: true,
   defaultCommand: 'claude',
   godProvider: 'claude',
   godModel: 'claude-opus-5-5',

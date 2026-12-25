@@ -227,6 +227,22 @@ export function remoteControlCommandForProvider(
   return name ? `/remote-control ${name}` : '/remote-control';
 }
 
+/** May the app turn remote control on by itself when an agent starts? Absent reads
+ *  as yes. Main asks it for Codex's daemon, the office for the orchestrator. */
+export function remoteControlAtBoot(config: { remoteControlAtBoot?: boolean }): boolean {
+  return config.remoteControlAtBoot !== false;
+}
+
+/** The command typed at the orchestrator's start, or null: an engine without one,
+ *  or the setting is off. A /remote-control the person types is not asked here. */
+export function bootRemoteControlCommand(
+  config: { remoteControlAtBoot?: boolean },
+  provider: AgentProvider,
+  sessionName?: string
+): string | null {
+  return remoteControlAtBoot(config) ? remoteControlCommandForProvider(provider, sessionName) : null;
+}
+
 /**
  * The gap, in milliseconds, between writing a message into a TUI and writing
  * the Return that submits it. The text goes first (as a bracketed paste when it

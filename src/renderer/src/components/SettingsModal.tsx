@@ -15,6 +15,7 @@ import { CodexMemorySwitches } from './settings/CodexMemorySwitches';
 import { ResponseStyleSection } from './ResponseStyleSection';
 import { AiEnginesSettings } from './AiEnginesSettings';
 import { REALTIME_MODEL } from '@shared/realtimePricing';
+import { remoteControlAtBoot } from '@shared/providerAutomation';
 import {
   isArabicTerminalEnabled,
   isArabicTerminalFollowingLanguage,
@@ -214,6 +215,12 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
     const next = !orchLastingOn;
     setOrchLastingOn(next);
     stage({ orchestratorMayAddLasting: next } as Partial<HarnessConfig>);
+  };
+  const [remoteAtBootOn, setRemoteAtBootOn] = useState<boolean>(remoteControlAtBoot(cfgX));
+  const toggleRemoteAtBoot = () => {
+    const next = !remoteAtBootOn;
+    setRemoteAtBootOn(next);
+    stage({ remoteControlAtBoot: next });
   };
   const [defaultModelSel, setDefaultModelSel] = useState<string>(cfgX.defaultModel ?? 'claude-opus-5-5');
   const saveDefaultModel = (id: string): void => {
@@ -941,6 +948,25 @@ export function SettingsModal({ config, onClose, initialSection }: SettingsModal
                           </div>
                           <PixelButton variant={orchLastingOn ? 'primary' : 'secondary'} size="sm" onClick={toggleOrchLasting}>
                             {orchLastingOn ? t('settings.autonomy.lastingYes', { god: godName }) : t('settings.autonomy.lastingNo')}
+                          </PixelButton>
+                        </div>
+                      </div>
+
+                      <div style={{ height: 1, background: 'var(--cth-ink-300)', margin: '12px 0' }} />
+
+                      {/* Remote control at startup: on until the person turns it off. */}
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <span style={{ fontSize: 13, lineHeight: '20px', color: 'var(--cth-ink-900)' }}>
+                              {t('settings.autonomy.remote')}
+                            </span>
+                            <span style={{ fontSize: 12, lineHeight: '16px', color: 'var(--cth-ink-500)' }}>
+                              {remoteAtBootOn ? t('settings.autonomy.remoteOn', { god: godName }) : t('settings.autonomy.remoteOff', { god: godName })}
+                            </span>
+                          </div>
+                          <PixelButton variant={remoteAtBootOn ? 'primary' : 'secondary'} size="sm" onClick={toggleRemoteAtBoot}>
+                            {remoteAtBootOn ? t('common.on') : t('common.off')}
                           </PixelButton>
                         </div>
                       </div>

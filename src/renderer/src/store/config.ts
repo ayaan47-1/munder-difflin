@@ -80,6 +80,9 @@ export interface HarnessConfig {
   /** May the orchestrator add a lasting agent on its own (hire-requests/)? Default
    *  FALSE, so an absent value reads as off. Mirrors src/main/config.ts. */
   orchestratorMayAddLasting?: boolean;
+  /** Turn remote control on by itself when an agent starts. Default TRUE, so an
+   *  absent value reads as on. Mirrors src/main/config.ts. */
+  remoteControlAtBoot?: boolean;
   defaultCommand: string;
   /** Default model for newly spawned agents (e.g. 'claude-sonnet-4-6[1m]'); unset = CLI default. */
   defaultModel?: string;
