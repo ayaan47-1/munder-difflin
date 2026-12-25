@@ -223,7 +223,7 @@ export interface HarnessConfig {
   orchestratorMaySpawn: boolean;
   /** Turn remote control on by itself when an agent starts: /remote-control typed
    *  into a Claude orchestrator, and the remote daemon for a fresh Codex agent.
-   *  Default TRUE. Off never blocks a /remote-control the person types. */
+   *  Default FALSE. Off never blocks a /remote-control the person types. */
   remoteControlAtBoot?: boolean;
   /** The command we run when spawning a new agent. */
   defaultCommand: string;
@@ -554,7 +554,7 @@ const DEFAULTS: HarnessConfig = {
   registeredRepos: [],
   autoMode: true,
   orchestratorMaySpawn: true,
-  remoteControlAtBoot: true,
+  remoteControlAtBoot: false,
   defaultCommand: 'claude',
   godProvider: 'claude',
   godModel: 'claude-opus-5-5',

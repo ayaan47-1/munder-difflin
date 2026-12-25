@@ -601,10 +601,10 @@ export function useHive(config: HarnessConfig | null): void {
       useStore.getState().addAgent(god, { keepSelection: selectedBefore !== null && !godWasSelected });
       useStore.getState().setGodStatus('ready');
 
-      // Kick Michael off once his TUI is up. Re-enable remote control so the human
-      // can approve permission prompts from their phone, unless Settings turned that
-      // off (remoteControlAtBoot). Best-effort — a failed/unknown slash command just
-      // prints to his terminal and is harmless.
+      // Kick Michael off once his TUI is up. If Settings turned it on
+      // (remoteControlAtBoot, off by default), enable remote control so the human can
+      // approve permission prompts from their phone. Best-effort — a failed/unknown
+      // slash command just prints to his terminal and is harmless.
       // Then, ONLY on a genuinely fresh spawn, hand him the orientation prompt —
       // a RESUMED Michael already has his full context and must not be re-oriented
       // mid-thread (that would reset the floor's situational awareness). Both go

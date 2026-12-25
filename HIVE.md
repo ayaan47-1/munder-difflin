@@ -176,8 +176,8 @@ is the primary control surface — tune the prompt, not the code.
   and keep running (guarded by `stop_hook_active` + cursor); hook events stream to
   the renderer to drive avatars.
 - **Phase 2 — God mode** ✅: the god agent auto-spawns into Michael's room
-  (`desk-ceo` reserved) and, on a fresh spawn, is started with `/remote-control`
-  (best-effort) plus an orientation prompt so it begins running the floor on its
+  (`desk-ceo` reserved) and, on a fresh spawn, is started with an orientation
+  prompt, plus `/remote-control` (best-effort) when `remoteControlAtBoot` is on (off by default), so it begins running the floor on its
   own. The router routes `to:"human"` traffic to the god (the human's proxy);
   there is no separate approval queue — human-in-the-loop is native to each
   agent's Claude Code session (permission prompts, approvable remotely from a

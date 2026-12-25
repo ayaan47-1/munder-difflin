@@ -374,7 +374,7 @@ async function enableCodexRemoteForSpawn(
   if (process.platform === 'win32') return false;
   const realHome = opts.env?.CODEX_HOME;
   if (!realHome) return false;
-  // Settings turned remote control at startup off: no daemon, and what an earlier
+  // Remote control at startup is off (the default): no daemon, and what an earlier
   // start left on in this home is undone. A resume still goes on below, which
   // keeps it off a shared app-server that would not stop.
   if (!remoteControlAtBoot(readConfig())) {

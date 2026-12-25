@@ -227,10 +227,10 @@ export function remoteControlCommandForProvider(
   return name ? `/remote-control ${name}` : '/remote-control';
 }
 
-/** May the app turn remote control on by itself when an agent starts? Absent reads
- *  as yes. Main asks it for Codex's daemon, the office for the orchestrator. */
+/** May the app turn remote control on by itself when an agent starts? Only a
+ *  saved true says yes. Main asks it for Codex's daemon, the office for the orchestrator. */
 export function remoteControlAtBoot(config: { remoteControlAtBoot?: boolean }): boolean {
-  return config.remoteControlAtBoot !== false;
+  return config.remoteControlAtBoot === true;
 }
 
 /** The command typed at the orchestrator's start, or null: an engine without one,

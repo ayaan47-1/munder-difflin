@@ -305,8 +305,8 @@ export interface HarnessConfig {
   /** May the orchestrator start agents on its own? Default false. Mirrors
    *  src/main/config.ts; written by Settings and the orchestrator's screen. */
   orchestratorMaySpawn?: boolean;
-  /** Turn remote control on by itself when an agent starts. Default TRUE, so an
-   *  absent value reads as on. Mirrors src/main/config.ts. */
+  /** Turn remote control on by itself when an agent starts. Default FALSE, so an
+   *  absent value reads as off. Mirrors src/main/config.ts. */
   remoteControlAtBoot?: boolean;
   /** How many ephemeral workers may run at once. Default 4. Mirrors
    *  src/main/config.ts; written by the orchestrator's Budget & breaker tab. */

@@ -770,7 +770,7 @@ export function createSpawnAgent<O extends PtyOwner>(d: SpawnDeps<O>): (opts: Ag
       if (Object.keys(github).length > 0) opts.env = { ...(opts.env ?? {}), ...github };
     }
     // Codex Remote is daemon-based (there is no `/remote-control` slash command).
-    // Start/enable the daemon under this agent's isolated CODEX_HOME and connect
+    // When remoteControlAtBoot is on (off by default), start/enable the daemon under this agent's isolated CODEX_HOME and connect
     // the TUI to it so the thread is visible in ChatGPT mobile. Best-effort: an
     // unavailable/older Codex install still gets a normal local terminal.
     if (provider === 'codex' && opts.hive?.id) {

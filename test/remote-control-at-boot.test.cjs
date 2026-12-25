@@ -2,7 +2,7 @@
 
 // The app turned remote control on by itself at every start: /remote-control
 // typed into the orchestrator's terminal, and Codex's remote daemon for every
-// fresh Codex agent. `remoteControlAtBoot` (default true) switches both off.
+// fresh Codex agent. Now neither happens unless `remoteControlAtBoot` is true.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,16 +21,18 @@ const codexRemote = loadTs('src/shared/codexRemote.ts');
 
 const posixOnly = { skip: process.platform === 'win32' ? 'the app starts no Codex daemon on Windows' : false };
 
-test('remote control at startup is on unless the setting says false', () => {
-  assert.equal(remoteControlAtBoot({}), true);
+test('remote control at startup is off unless the setting says true', () => {
+  assert.equal(remoteControlAtBoot({}), false);
+  assert.equal(remoteControlAtBoot({ remoteControlAtBoot: undefined }), false);
   assert.equal(remoteControlAtBoot({ remoteControlAtBoot: true }), true);
   assert.equal(remoteControlAtBoot({ remoteControlAtBoot: false }), false);
 });
 
 test('the boot command follows the setting, and the manual command does not', () => {
-  assert.equal(bootRemoteControlCommand({}, 'claude', 'Michael'), '/remote-control Michael');
+  assert.equal(bootRemoteControlCommand({ remoteControlAtBoot: true }, 'claude', 'Michael'), '/remote-control Michael');
+  assert.equal(bootRemoteControlCommand({}, 'claude', 'Michael'), null);
   assert.equal(bootRemoteControlCommand({ remoteControlAtBoot: false }, 'claude', 'Michael'), null);
-  assert.equal(bootRemoteControlCommand({}, 'codex', 'Michael'), null);
+  assert.equal(bootRemoteControlCommand({ remoteControlAtBoot: true }, 'codex', 'Michael'), null);
   assert.equal(remoteControlCommandForProvider('claude', 'Michael'), '/remote-control Michael');
 });
 
@@ -109,23 +111,26 @@ function spawnHook(config) {
   return { fn, calls };
 }
 
-test('with the setting off a Codex start enables nothing and keeps its own command line', posixOnly, async (t) => {
-  for (const args of [['--model', 'gpt-5.6-sol'], ['resume', 'session-id']]) {
-    const { fn, calls } = spawnHook({ remoteControlAtBoot: false });
-    const opts = { command: 'codex', args, env: { CODEX_HOME: codexHome(t, true) } };
-    assert.equal(await fn(opts, 'dev-1'), false);
-    assert.deepEqual(calls, ['off dev-1']);
-    assert.deepEqual(opts.args, args);
+test('with the setting off or absent a Codex start enables nothing and keeps its own command line', posixOnly, async (t) => {
+  for (const config of [{}, { remoteControlAtBoot: false }]) {
+    for (const args of [['--model', 'gpt-5.6-sol'], ['resume', 'session-id']]) {
+      const { fn, calls } = spawnHook(config);
+      const opts = { command: 'codex', args, env: { CODEX_HOME: codexHome(t, true) } };
+      assert.equal(await fn(opts, 'dev-1'), false);
+      assert.deepEqual(calls, ['off dev-1']);
+      assert.deepEqual(opts.args, args);
+    }
   }
 });
 
-test('with the setting absent a fresh Codex start still starts the daemon', posixOnly, async (t) => {
-  const { fn, calls } = spawnHook({});
+test('with the setting on a fresh Codex start starts the daemon', posixOnly, async (t) => {
+  const { fn, calls } = spawnHook({ remoteControlAtBoot: true });
   await fn({ command: 'codex', args: [], env: { CODEX_HOME: codexHome(t, null) } }, 'dev-1');
   assert.deepEqual(calls, ['start']);
 });
 
-test('Settings stages the toggle, and absent reads as on', () => {
+test('Settings stages the toggle, and the config default is off', () => {
+  assert.match(read('src/main/config.ts'), /^  remoteControlAtBoot: false,$/m);
   const modal = read('src/renderer/src/components/SettingsModal.tsx');
   assert.match(modal, /useState<boolean>\(remoteControlAtBoot\(cfgX\)\)/);
   assert.match(modal, /stage\(\{ remoteControlAtBoot: next \}/);
